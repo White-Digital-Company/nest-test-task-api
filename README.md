@@ -11,7 +11,7 @@ It should include authentication, role-based access control, and two simple modu
 
 - [ ] Implement registration and login.
 - [ ] Use JWT for authentication.
-- [ ] Support at least two roles: `USER` and `ADMIN`.
+- [x] Support at least two roles: `USER` and `ADMIN`.
 
 ### Users
 
@@ -31,8 +31,8 @@ It should include authentication, role-based access control, and two simple modu
 
 ### General
 
-- [ ] Use PostgreSQL as a database.
-- [ ] Use Drizzle ORM for database interaction and migrations.
+- [x] Use PostgreSQL as a database.
+- [x] Use Drizzle ORM for database interaction and migrations.
 - [ ] Use Zod for schema validation.
 - [ ] Document the API using the OpenAPI spec.
 - [ ] Use environment variables for secret keys.
