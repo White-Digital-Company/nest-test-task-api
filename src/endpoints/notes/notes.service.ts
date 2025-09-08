@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 import { db } from '../../db'
 import { notes } from '../../db/schema/notes'
 import { and, eq, sql } from 'drizzle-orm'

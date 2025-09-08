@@ -15,8 +15,8 @@ import { Request } from 'express'
 import { UsersService } from './users.service'
 import { CreateUserDto } from './dto/create-user.dto'
 import { UpdateUserDto } from './dto/update-user.dto'
-import { UsersListQueryDto } from './dto/users-list-query.dto';
-import { UserIdParamDto } from './dto/user-id-param.dto';
+import { UsersListQueryDto } from './dto/users-list-query.dto'
+import { UserIdParamDto } from './dto/user-id-param.dto'
 import { ApiBearerAuth } from '@nestjs/swagger'
 
 @Controller('users')
@@ -52,13 +52,19 @@ export class UsersController {
   }
 
   @Patch(':id')
-  async update(@Param() { id }: UserIdParamDto, @Body() dto: UpdateUserDto, @Req() req: Request) {
+  async update(
+    @Param() { id }: UserIdParamDto,
+    @Body() dto: UpdateUserDto,
+    @Req() req: Request,
+  ) {
     const meId: number | undefined = (req as any).user?.sub
     if (!meId) throw new ForbiddenException()
     const me = await this.usersService.findOne(meId)
     if (me.role !== 'ADMIN' && me.id !== id) throw new ForbiddenException()
-    if ((dto as any).blocked !== undefined && me.role !== 'ADMIN') throw new ForbiddenException()
-    if ((dto as any).role !== undefined && me.role !== 'ADMIN') throw new ForbiddenException()
+    if ((dto as any).blocked !== undefined && me.role !== 'ADMIN')
+      throw new ForbiddenException()
+    if ((dto as any).role !== undefined && me.role !== 'ADMIN')
+      throw new ForbiddenException()
     return this.usersService.update(id, dto)
   }
 

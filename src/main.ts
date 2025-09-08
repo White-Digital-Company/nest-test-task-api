@@ -1,48 +1,49 @@
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module'
-import { ENV } from './config/env';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { db, pgPool } from './db';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { ZodValidationPipe, cleanupOpenApiDoc } from 'nestjs-zod';
-import 'reflect-metadata';
+import { ENV } from './config/env'
+import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { db, pgPool } from './db'
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
+import { ZodValidationPipe, cleanupOpenApiDoc } from 'nestjs-zod'
+import 'reflect-metadata'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
 
-  await migrate(db, { migrationsFolder: 'drizzle' });
+  await migrate(db, { migrationsFolder: 'drizzle' })
 
   app.enableCors({
     origin: ENV.corsOrigins,
     credentials: true,
-  });
+  })
 
-  app.enableShutdownHooks();
+  app.enableShutdownHooks()
 
-  const origClose = app.close.bind(app);
+  const origClose = app.close.bind(app)
   app.close = async () => {
-    try { await pgPool.end(); } finally { await origClose(); }
-  };
-  
-  app.useGlobalPipes(new ZodValidationPipe());
+    try {
+      await pgPool.end()
+    } finally {
+      await origClose()
+    }
+  }
+
+  app.useGlobalPipes(new ZodValidationPipe())
 
   const config = new DocumentBuilder()
     .setTitle('NestJS API')
     .setDescription('NestJS Test Task API')
     .setVersion('1.0.0')
-    .addBearerAuth(
-      { type: 'http', bearerFormat: 'JWT' },
-      'access_token',
-    )
-    .build();
+    .addBearerAuth({ type: 'http', bearerFormat: 'JWT' }, 'access_token')
+    .build()
 
-  const rawDoc = SwaggerModule.createDocument(app, config);
-  const doc = cleanupOpenApiDoc(rawDoc);
+  const rawDoc = SwaggerModule.createDocument(app, config)
+  const doc = cleanupOpenApiDoc(rawDoc)
   SwaggerModule.setup('docs', app, doc, {
     jsonDocumentUrl: 'api-json',
     swaggerOptions: { persistAuthorization: true },
-  });
+  })
 
-  await app.listen(ENV.PORT);
+  await app.listen(ENV.PORT)
 }
 bootstrap()
