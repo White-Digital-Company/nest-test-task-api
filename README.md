@@ -35,7 +35,7 @@ It should include authentication, role-based access control, and two simple modu
 - [x] Use Drizzle ORM for database interaction and migrations.
 - [ ] Use Zod for schema validation.
 - [ ] Document the API using the OpenAPI spec.
-- [ ] Use environment variables for secret keys.
+- [x] Use environment variables for secret keys.
 - [ ] Implement robust error handling and logging.
 
 ## Result
