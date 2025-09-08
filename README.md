@@ -23,11 +23,11 @@ It should include authentication, role-based access control, and two simple modu
 
 ### Notes
 
-- [ ] CRUD for notes.
+- [x] CRUD for notes.
 - [x] Each note belongs to a user.
-- [ ] Regular users can only manage their own notes.
-- [ ] Admins can manage all notes.
-- [ ] The endpoint for fetching notes should support pagination (`page`, `limit`).
+- [x] Regular users can only manage their own notes.
+- [x] Admins can manage all notes.
+- [x] The endpoint for fetching notes should support pagination (`page`, `limit`).
 
 ### General
 

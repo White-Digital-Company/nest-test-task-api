@@ -7,6 +7,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './common/guards/auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { BlockedGuard } from './common/guards/blocked.guard';
+import { NotesModule } from './endpoints/notes/notes.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { BlockedGuard } from './common/guards/blocked.guard';
     }),
     AuthModule,
     UsersModule,
+    NotesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
