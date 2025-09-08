@@ -1,5 +1,5 @@
 import { serial, pgTable, varchar, pgEnum, boolean, timestamp } from "drizzle-orm/pg-core";
-import { ROLE_VALUES } from '../../enums/roles';
+import { ROLE_VALUES } from '../../common/enums/roles';
 
 export const userRoles = pgEnum('roles', ROLE_VALUES);
 

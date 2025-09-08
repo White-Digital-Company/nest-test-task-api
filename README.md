@@ -9,22 +9,22 @@ It should include authentication, role-based access control, and two simple modu
 
 ### Authentication
 
-- [ ] Implement registration and login.
-- [ ] Use JWT for authentication.
+- [x] Implement registration and login.
+- [x] Use JWT for authentication.
 - [x] Support at least two roles: `USER` and `ADMIN`.
 
 ### Users
 
-- [ ] Basic CRUD for users.
-- [ ] A regular user can only update their own profile.
-- [ ] An admin has full access to all users, including the ability to block them.
-- [ ] Blocked users should not be able to log in.
-- [ ] The endpoint for fetching users should support filtering by name and by blocked status
+- [x] Basic CRUD for users.
+- [x] A regular user can only update their own profile.
+- [x] An admin has full access to all users, including the ability to block them.
+- [x] Blocked users should not be able to log in.
+- [x] The endpoint for fetching users should support filtering by name and by blocked status
 
 ### Notes
 
 - [ ] CRUD for notes.
-- [ ] Each note belongs to a user.
+- [x] Each note belongs to a user.
 - [ ] Regular users can only manage their own notes.
 - [ ] Admins can manage all notes.
 - [ ] The endpoint for fetching notes should support pagination (`page`, `limit`).
@@ -33,8 +33,8 @@ It should include authentication, role-based access control, and two simple modu
 
 - [x] Use PostgreSQL as a database.
 - [x] Use Drizzle ORM for database interaction and migrations.
-- [ ] Use Zod for schema validation.
-- [ ] Document the API using the OpenAPI spec.
+- [x] Use Zod for schema validation.
+- [x] Document the API using the OpenAPI spec.
 - [x] Use environment variables for secret keys.
 - [ ] Implement robust error handling and logging.
 

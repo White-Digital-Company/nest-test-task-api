@@ -3,6 +3,9 @@ import { AppModule } from './app.module'
 import { ENV } from './config/env';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { db, pgPool } from './db';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ZodValidationPipe, cleanupOpenApiDoc } from 'nestjs-zod';
+import 'reflect-metadata';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
@@ -21,6 +24,24 @@ async function bootstrap() {
     try { await pgPool.end(); } finally { await origClose(); }
   };
   
+  app.useGlobalPipes(new ZodValidationPipe());
+
+  const config = new DocumentBuilder()
+    .setTitle('NestJS API')
+    .setDescription('NestJS Test Task API')
+    .setVersion('1.0.0')
+    .addBearerAuth(
+      { type: 'http', bearerFormat: 'JWT' },
+      'access_token',
+    )
+    .build();
+
+  const rawDoc = SwaggerModule.createDocument(app, config);
+  const doc = cleanupOpenApiDoc(rawDoc);
+  SwaggerModule.setup('docs', app, doc, {
+    jsonDocumentUrl: 'api-json',
+    swaggerOptions: { persistAuthorization: true },
+  });
 
   await app.listen(ENV.PORT);
 }
