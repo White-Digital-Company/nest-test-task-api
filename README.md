@@ -36,7 +36,7 @@ It should include authentication, role-based access control, and two simple modu
 - [x] Use Zod for schema validation.
 - [x] Document the API using the OpenAPI spec.
 - [x] Use environment variables for secret keys.
-- [ ] Implement robust error handling and logging.
+- [x] Implement robust error handling and logging.
 
 ## Result
 

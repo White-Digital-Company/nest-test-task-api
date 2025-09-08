@@ -1,10 +1,12 @@
-import { NestFactory } from '@nestjs/core'
+import { HttpAdapterHost, NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module'
 import { ENV } from './config/env'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 import { db, pgPool } from './db'
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
 import { ZodValidationPipe, cleanupOpenApiDoc } from 'nestjs-zod'
+import { PgExceptionFilter } from './common/filters/pg-exception.filter'
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor'
 import 'reflect-metadata'
 
 async function bootstrap() {
@@ -29,6 +31,9 @@ async function bootstrap() {
   }
 
   app.useGlobalPipes(new ZodValidationPipe())
+  const adapterHost = app.get(HttpAdapterHost)
+  app.useGlobalFilters(new PgExceptionFilter(adapterHost))
+  app.useGlobalInterceptors(new LoggingInterceptor())
 
   const config = new DocumentBuilder()
     .setTitle('NestJS API')
