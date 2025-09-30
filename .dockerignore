@@ -1,0 +1,23 @@
+# dependencies
+node_modules
+
+# build output
+dist
+drizzle
+
+# vcs
+.git
+.gitignore
+
+# editors/IDE
+.idea
+.vscode
+
+# tests and coverage
+test
+coverage
+
+# logs and system files
+npm-debug.log*
+yarn-error.log*
+.DS_Store 
