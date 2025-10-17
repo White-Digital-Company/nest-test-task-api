@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1760700248885,
+      "tag": "0000_next_ben_urich",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1760734471193,
+      "tag": "0001_equal_living_lightning",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1760734604903,
+      "tag": "0002_flippant_bruce_banner",
+      "breakpoints": true
+    }
+  ]
+}
