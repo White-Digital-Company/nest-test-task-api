@@ -16,6 +16,7 @@ export const users = pgTable('users', {
   name: text('name').notNull(),
   age: integer('age').notNull(),
   email: text('email').notNull().unique(),
+  password: text('password').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   blocked: boolean('blocked').default(false),
   role: rolesEnum().default('USER'),

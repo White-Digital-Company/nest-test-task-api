@@ -14,6 +14,9 @@ export class UserDto {
   @ApiProperty({ example: 'john@example.com', description: 'User email' })
   email: string;
 
+  @ApiProperty({ example: 'password123', description: 'User password' })
+  password: string;
+
   @ApiProperty({
     example: '2024-01-01T00:00:00Z',
     description: 'Creation date',

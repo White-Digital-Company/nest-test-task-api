@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { Payload } from '@/common/types/auth.types';
 import * as jwt from 'jsonwebtoken';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class AuthService {
   private readonly JWT_SECRET = process.env.JWT_SECRET;
   private readonly JWT_EXPIRES_IN = '24h';
+  private readonly salt = 10;
 
   createToken(payload: Payload): string {
     return jwt.sign(payload, this.JWT_SECRET, {
@@ -15,5 +17,13 @@ export class AuthService {
 
   verifyToken(token: string): Payload {
     return jwt.verify(token, this.JWT_SECRET) as Payload;
+  }
+
+  async hashPassword(password: string): Promise<string> {
+    return bcrypt.hash(password, this.salt);
+  }
+
+  async comparePassword(password: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(password, hash);
   }
 }

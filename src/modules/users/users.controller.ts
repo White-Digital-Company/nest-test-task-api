@@ -8,6 +8,9 @@ import {
   Patch,
   Post,
   UseGuards,
+  UnauthorizedException,
+  Query,
+  ParseBoolPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -15,22 +18,25 @@ import {
   ApiResponse,
   ApiBody,
   ApiParam,
-  ApiBasicAuth,
   ApiBearerAuth,
+  ApiQuery,
 } from '@nestjs/swagger';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { db } from 'src/common/db';
 import { InsertUser, SelectUser, users } from 'src/common/db/schema';
-import { SelectUserDto } from './dto/SelectUser.dto';
-import { CreateUserDto } from './dto/CreateUser.dto';
-import { UpdateUserDto } from './dto/UpdateUser.dto';
+import { GetUserDto as GetUser } from './dto/GetUser.dto';
+import { SignUpUserDto as SignUpUser } from './dto/SignUpUser.dto';
+import { UpdateUserDto as UpdateUser } from './dto/UpdateUser.dto';
+import { TokenDto as Token } from './dto/Token.dto';
+import { LogInUserDto as LogInUser } from './dto/LogInUser.dto';
 import { AuthService } from '../auth/auth.service';
 import { SelfOrAdminGuard } from '@/common/guards/selfOrAdmin.guard';
 import { AuthGuard } from '@/common/guards/auth.guard';
 import { Roles } from '@/common/decorators/roles.decorator';
 import { Role } from '@/common/types/role.types';
 import { RolesGuard } from '@/common/guards/roles.guard';
-
+import { NotBlockedGuard } from '@/common/guards/notBlocked.guard';
+//! TEST ALL OF IT
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
@@ -38,18 +44,42 @@ export class UsersController {
 
   @Get()
   @ApiOperation({ summary: 'Get all users' })
+  @ApiQuery({
+    name: 'name',
+    required: false,
+    description: 'Filter by user name',
+  })
+  @ApiQuery({
+    name: 'blocked',
+    required: false,
+    type: Boolean,
+    description: 'Filter by blocked status',
+  })
   @ApiResponse({
     status: 200,
     description: 'Returns all users',
-    type: [SelectUserDto],
+    type: [GetUser],
   })
-  async getAllUsers() {
-    return await db.query.users.findMany();
+  async getAllUsers(
+    @Query('name') name?: string,
+    @Query('blocked', new ParseBoolPipe({ optional: true })) blocked?: boolean,
+  ) {
+    let whereClause = null;
+
+    if (name && blocked !== undefined) {
+      whereClause = and(eq(users.name, name), eq(users.blocked, blocked));
+    } else if (name) {
+      whereClause = eq(users.name, name);
+    } else if (blocked !== undefined) {
+      whereClause = eq(users.blocked, blocked);
+    }
+
+    return await db.query.users.findMany({ where: whereClause });
   }
 
-  @Post()
+  @Post('signup')
   @ApiOperation({ summary: 'Create a new user' })
-  @ApiBody({ type: CreateUserDto })
+  @ApiBody({ type: SignUpUser })
   @ApiResponse({
     status: 201,
     description: 'User created successfully',
@@ -58,10 +88,52 @@ export class UsersController {
     status: 400,
     description: 'Bad request - Invalid user data',
   })
-  async createUser(@Body() user: InsertUser) {
-    const [newUser] = await db.insert(users).values(user).returning();
+  async signUpUser(@Body() user: InsertUser) {
+    const hashedPassword = await this.authService.hashPassword(user.password);
+    const [newUser] = await db
+      .insert(users)
+      .values({ ...user, password: hashedPassword })
+      .returning();
     const token = this.authService.createToken(newUser);
     return token;
+  }
+
+  @Post('login')
+  @ApiOperation({ summary: 'Log in a user and get JWT token' })
+  @ApiBody({
+    type: LogInUser,
+    description: 'User credentials (email and password)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns JWT token if user is not blocked',
+    type: Token,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'User is blocked or credentials are invalid',
+  })
+  @UseGuards(AuthGuard, NotBlockedGuard)
+  async logIn(@Body() credentials: LogInUser): Promise<Token> {
+    const user = await db.query.users.findFirst({
+      where: eq(users.email, credentials.email),
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isPasswordValid = await this.authService.comparePassword(
+      credentials.password,
+      user.password,
+    );
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const token = this.authService.createToken(user);
+    return { token };
   }
 
   @Patch(':id')
@@ -71,7 +143,7 @@ export class UsersController {
     type: 'number',
     description: 'ID of the user to update',
   })
-  @ApiBody({ type: UpdateUserDto })
+  @ApiBody({ type: UpdateUser })
   @ApiBearerAuth()
   @ApiResponse({
     status: 200,
