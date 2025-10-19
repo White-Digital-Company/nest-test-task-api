@@ -8,7 +8,7 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-export const rolesEnum = pgEnum('roles', ['ADMIN', 'USER']);
+export const rolesEnum = pgEnum('roles', ['user', 'admin']);
 export const roles = rolesEnum.enumValues;
 
 export const users = pgTable('users', {
@@ -19,7 +19,7 @@ export const users = pgTable('users', {
   password: text('password').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   blocked: boolean('blocked').default(false),
-  role: rolesEnum().default('USER'),
+  role: rolesEnum().default('user'),
 });
 
 export const notes = pgTable('notes', {

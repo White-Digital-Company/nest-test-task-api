@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { JwtExceptionFilter } from './common/filters/jwt-exception.filter';
+import { JwtExceptionFilter } from './common/filters/jwtException.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

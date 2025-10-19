@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Payload } from '@/common/types/auth.types';
+import { SelectUser } from '@/common/db/schema';
 import * as jwt from 'jsonwebtoken';
 import * as bcrypt from 'bcryptjs';
 
@@ -8,6 +9,15 @@ export class AuthService {
   private readonly JWT_SECRET = process.env.JWT_SECRET;
   private readonly JWT_EXPIRES_IN = '24h';
   private readonly salt = 10;
+
+  formPayload(user: SelectUser): Payload {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+  }
 
   createToken(payload: Payload): string {
     return jwt.sign(payload, this.JWT_SECRET, {

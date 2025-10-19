@@ -1,5 +1,5 @@
-import { ApiTags } from '@nestjs/swagger';
+import { ApiSchema } from '@nestjs/swagger';
 import { UserDto } from './User.dto';
 
-@ApiTags('GetUser')
+@ApiSchema({ name: 'GetUser' })
 export class GetUserDto extends UserDto {}

@@ -1,7 +1,7 @@
-import { ApiTags, PickType } from '@nestjs/swagger';
+import { PickType, ApiSchema } from '@nestjs/swagger';
 import { UserDto } from './User.dto';
 
-@ApiTags('SignUpUser')
+@ApiSchema({ name: 'SignUpUser' })
 export class SignUpUserDto extends PickType(UserDto, [
   'name',
   'email',
