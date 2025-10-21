@@ -2,11 +2,11 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { eq, and } from 'drizzle-orm';
 import { db } from 'src/common/db';
 import { InsertUser, SelectUser, users } from 'src/common/db/schema';
-import { TokenDto as Token } from './dto/Token.dto';
-import { LogInUserDto as LogInUser } from './dto/LogInUser.dto';
+import { TokenDto as Token } from './dto/token.dto';
+import { LogInUserDto as LogInUser } from './dto/log-in-user.dto';
 import { AuthService } from '../auth/auth.service';
-import { UpdateUserDto } from './dto/UpdateUser.dto';
-import { BlockUserResponseDto as BlockUserResponse } from './dto/BlockUserResponse.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { BlockUserResponseDto as BlockUserResponse } from './dto/block-user-response.dto';
 
 @Injectable()
 export class UsersService {

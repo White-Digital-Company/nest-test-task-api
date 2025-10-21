@@ -2,30 +2,37 @@ import { applyDecorators } from '@nestjs/common';
 import {
   ApiOperation,
   ApiParam,
+  ApiBody,
   ApiResponse,
   ApiBearerAuth,
   ApiTags,
 } from '@nestjs/swagger';
-import { NoteDto } from '@/modules/notes/dto/Note.dto';
+import { UpdateNoteDto as UpdateNote } from '@/modules/notes/dto/update-note.dto';
+import { NoteDto } from '@/modules/notes/dto/note.dto';
 
-export function ApiGetNote() {
+export function ApiUpdateNote() {
   return applyDecorators(
     ApiOperation({
-      summary: 'Get a specific note by ID',
+      summary: 'Update a note',
       description:
-        'Regular users can only view their own notes. Admins can view all notes.',
+        'Regular users can only update their own notes. Admins can update all notes.',
     }),
     ApiTags('Notes'),
     ApiBearerAuth(),
     ApiParam({
       name: 'id',
       type: 'number',
-      description: 'ID of the note to retrieve',
+      description: 'ID of the note to update',
     }),
+    ApiBody({ type: UpdateNote }),
     ApiResponse({
       status: 200,
-      description: 'Returns the note',
+      description: 'Note updated successfully',
       type: NoteDto,
+    }),
+    ApiResponse({
+      status: 400,
+      description: 'Bad request - Invalid note data',
     }),
     ApiResponse({
       status: 401,
@@ -33,7 +40,7 @@ export function ApiGetNote() {
     }),
     ApiResponse({
       status: 403,
-      description: 'Forbidden - You do not have permission to access this note',
+      description: 'Forbidden - You do not have permission to update this note',
     }),
     ApiResponse({
       status: 404,

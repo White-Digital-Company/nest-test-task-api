@@ -6,25 +6,25 @@ import {
   ApiBearerAuth,
   ApiTags,
 } from '@nestjs/swagger';
-import { NoteDto } from '@/modules/notes/dto/Note.dto';
+import { NoteDto } from '@/modules/notes/dto/note.dto';
 
-export function ApiDeleteNote() {
+export function ApiGetNote() {
   return applyDecorators(
     ApiOperation({
-      summary: 'Delete a note',
+      summary: 'Get a specific note by ID',
       description:
-        'Regular users can only delete their own notes. Admins can delete all notes.',
+        'Regular users can only view their own notes. Admins can view all notes.',
     }),
     ApiTags('Notes'),
     ApiBearerAuth(),
     ApiParam({
       name: 'id',
       type: 'number',
-      description: 'ID of the note to delete',
+      description: 'ID of the note to retrieve',
     }),
     ApiResponse({
       status: 200,
-      description: 'Note deleted successfully',
+      description: 'Returns the note',
       type: NoteDto,
     }),
     ApiResponse({
@@ -33,7 +33,7 @@ export function ApiDeleteNote() {
     }),
     ApiResponse({
       status: 403,
-      description: 'Forbidden - You do not have permission to delete this note',
+      description: 'Forbidden - You do not have permission to access this note',
     }),
     ApiResponse({
       status: 404,

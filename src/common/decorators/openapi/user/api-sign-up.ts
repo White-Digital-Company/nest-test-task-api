@@ -1,5 +1,5 @@
-import { SignUpUserDto } from '@/modules/users/dto/SignUpUser.dto';
-import { TokenDto } from '@/modules/users/dto/Token.dto';
+import { SignUpUserDto } from '@/modules/users/dto/sign-up-user.dto';
+import { TokenDto } from '@/modules/users/dto/token.dto';
 import { applyDecorators } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 

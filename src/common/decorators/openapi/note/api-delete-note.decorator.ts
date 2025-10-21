@@ -2,37 +2,30 @@ import { applyDecorators } from '@nestjs/common';
 import {
   ApiOperation,
   ApiParam,
-  ApiBody,
   ApiResponse,
   ApiBearerAuth,
   ApiTags,
 } from '@nestjs/swagger';
-import { UpdateNoteDto as UpdateNote } from '@/modules/notes/dto/UpdateNote.dto';
-import { NoteDto } from '@/modules/notes/dto/Note.dto';
+import { NoteDto } from '@/modules/notes/dto/note.dto';
 
-export function ApiUpdateNote() {
+export function ApiDeleteNote() {
   return applyDecorators(
     ApiOperation({
-      summary: 'Update a note',
+      summary: 'Delete a note',
       description:
-        'Regular users can only update their own notes. Admins can update all notes.',
+        'Regular users can only delete their own notes. Admins can delete all notes.',
     }),
     ApiTags('Notes'),
     ApiBearerAuth(),
     ApiParam({
       name: 'id',
       type: 'number',
-      description: 'ID of the note to update',
+      description: 'ID of the note to delete',
     }),
-    ApiBody({ type: UpdateNote }),
     ApiResponse({
       status: 200,
-      description: 'Note updated successfully',
+      description: 'Note deleted successfully',
       type: NoteDto,
-    }),
-    ApiResponse({
-      status: 400,
-      description: 'Bad request - Invalid note data',
     }),
     ApiResponse({
       status: 401,
@@ -40,7 +33,7 @@ export function ApiUpdateNote() {
     }),
     ApiResponse({
       status: 403,
-      description: 'Forbidden - You do not have permission to update this note',
+      description: 'Forbidden - You do not have permission to delete this note',
     }),
     ApiResponse({
       status: 404,

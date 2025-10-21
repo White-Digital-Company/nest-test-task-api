@@ -1,4 +1,4 @@
-import { GetUserDto } from '@/modules/users/dto/GetUser.dto';
+import { GetUserDto } from '@/modules/users/dto/get-user.dto';
 import { applyDecorators } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 

@@ -6,10 +6,10 @@ import {
 import { eq, desc } from 'drizzle-orm';
 import { db } from '@/common/db';
 import { notes, SelectNote } from '@/common/db/schema';
-import { CreateNoteDto } from './dto/CreateNote.dto';
-import { UpdateNoteDto } from './dto/UpdateNote.dto';
+import { CreateNoteDto } from './dto/create-note.dto';
+import { UpdateNoteDto } from './dto/update-note.dto';
 import { Role } from '@/common/types/role.types';
-import { UserDto } from '../users/dto/User.dto';
+import { UserDto } from '../users/dto/user.dto';
 
 @Injectable()
 export class NotesService {

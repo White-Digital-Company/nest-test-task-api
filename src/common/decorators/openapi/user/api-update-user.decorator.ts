@@ -1,4 +1,4 @@
-import { UpdateUserDto } from '@/modules/users/dto/UpdateUser.dto';
+import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
 import { applyDecorators } from '@nestjs/common';
 import {
   ApiBearerAuth,

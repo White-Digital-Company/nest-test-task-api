@@ -10,16 +10,17 @@ import {
   UseGuards,
   Query,
   ParseBoolPipe,
-  UsePipes,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { InsertUser, SelectUser } from 'src/common/db/schema';
-import { GetUserDto as GetUser } from './dto/GetUser.dto';
-import { TokenDto as Token } from './dto/Token.dto';
-import { LogInUserDto as LogInUser } from './dto/LogInUser.dto';
-import { BlockUserResponseDto as BlockUserResponse } from './dto/BlockUserResponse.dto';
+import { SelectUser } from 'src/common/db/schema';
+import { GetUserDto as GetUser } from './dto/get-user.dto';
+import { TokenDto as Token } from './dto/token.dto';
+import { LogInUserDto as LogInUser } from './dto/log-in-user.dto';
+import { SignUpUserDto as SignUpUser } from './dto/sign-up-user.dto';
+import { UpdateUserDto as UpdateUser } from './dto/update-user.dto';
+import { BlockUserResponseDto as BlockUserResponse } from './dto/block-user-response.dto';
 import { UsersService } from './users.service';
-import { SelfOrAdminGuard } from '@/common/guards/selfOrAdmin.guard';
+import { SelfOrAdminGuard } from '@/common/guards/self-or-admin.guard';
 import { AuthGuard } from '@/common/guards/auth.guard';
 import { Roles } from '@/common/decorators/roles.decorator';
 import { Role } from '@/common/types/role.types';
@@ -32,10 +33,6 @@ import {
   ApiSignUp,
   ApiUpdateUser,
 } from '@/common/decorators/openapi/user';
-import { ZodValidationPipe } from '@/common/pipes/ZodValidation.pipe';
-import { signUpSchema } from '@/common/assets/validation/user/signUpSchema';
-import { loginSchema } from '@/common/assets/validation/user/loginSchema';
-import { UpdateUserSchema } from '@/common/assets/validation/user/updateUserSchema';
 
 @ApiTags('Users')
 @Controller('users')
@@ -53,14 +50,12 @@ export class UsersController {
 
   @Post('signup')
   @ApiSignUp()
-  @UsePipes(new ZodValidationPipe(signUpSchema))
-  async signUp(@Body() user: InsertUser): Promise<Token> {
+  async signUp(@Body() user: SignUpUser): Promise<Token> {
     return this.usersService.signUp(user);
   }
 
   @Post('login')
   @ApiLogIn()
-  @UsePipes(new ZodValidationPipe(loginSchema))
   async logIn(@Body() credentials: LogInUser): Promise<Token> {
     return this.usersService.logIn(credentials);
   }
@@ -70,7 +65,7 @@ export class UsersController {
   @UseGuards(AuthGuard, SelfOrAdminGuard)
   async updateUser(
     @Param('id', ParseIntPipe) id: SelectUser['id'],
-    @Body() newUser: UpdateUserSchema,
+    @Body() newUser: UpdateUser,
   ): Promise<SelectUser> {
     return this.usersService.updateUser(id, newUser);
   }

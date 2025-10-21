@@ -6,7 +6,7 @@ import {
   ApiBearerAuth,
   ApiTags,
 } from '@nestjs/swagger';
-import { NoteDto } from '@/modules/notes/dto/Note.dto';
+import { NoteDto } from '@/modules/notes/dto/note.dto';
 
 export function ApiGetAllNotes() {
   return applyDecorators(
