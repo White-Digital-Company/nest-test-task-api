@@ -2,7 +2,7 @@
 /dist
 /node_modules
 /build
-
+/drizzle
 # Logs
 logs
 *.log
@@ -34,13 +34,14 @@ lerna-debug.log*
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-
 # dotenv environment variable files
+
 .env
 .env.development.local
 .env.test.local
 .env.production.local
 .env.local
+package-lock.json
 
 # temp directory
 .temp
