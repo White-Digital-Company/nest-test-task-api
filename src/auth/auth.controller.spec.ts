@@ -8,15 +8,13 @@ import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'
 import { UsersService } from '../users/users.service'
 import { ConfigService } from '@nestjs/config'
-import { JwtModule, JwtService } from '@nestjs/jwt'
+import { JwtModule } from '@nestjs/jwt'
 import { globalZodValidationPipe } from '../common/zod.validation.pipe'
 import * as request from 'supertest'
 
 describe('AuthController (e2e)', () => {
   let app: INestApplication
   let authService: any
-  let jwtService: JwtService
-
   beforeAll(async () => {
     // Mock the AuthService
     authService = {
@@ -105,7 +103,7 @@ describe('AuthController (e2e)', () => {
 
     app = module.createNestApplication()
     app.useGlobalPipes(new globalZodValidationPipe())
-    jwtService = module.get<JwtService>(JwtService)
+
     await app.init()
   })
 

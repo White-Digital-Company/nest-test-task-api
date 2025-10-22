@@ -13,13 +13,12 @@ export class globalZodValidationPipe
     } catch (error) {
       if (error instanceof ZodError) {
         const treeified = z.treeifyError(error)
-        const fieldErrors = Object.entries(treeified).reduce(
-          (acc, [key, messages]) => {
-            acc[key] = Array.isArray(messages) ? messages : [messages]
-            return acc
-          },
-          {} as Record<string, string[]>,
-        )
+        const fieldErrors: Record<string, string[]> = {}
+
+        for (const [key, messages] of Object.entries(treeified)) {
+          fieldErrors[key] = Array.isArray(messages) ? messages : [messages]
+        }
+
         throw new BadRequestException({
           message: 'Validation failed',
           errors: fieldErrors,

@@ -15,7 +15,9 @@ describe('NotesController (e2e)', () => {
   let app: INestApplication
   let notesService: any
   let jwtService: JwtService
-
+  const getToken = () => {
+    return jwtService.sign({ sub: 1, role: 'USER' })
+  }
   beforeAll(async () => {
     notesService = {
       create: jest.fn().mockResolvedValue({
@@ -108,10 +110,6 @@ describe('NotesController (e2e)', () => {
   })
 
   describe('POST /notes', () => {
-    const getToken = () => {
-      return jwtService.sign({ sub: 1, role: 'USER' })
-    }
-
     it('should create a note with valid DTO', () => {
       const validDto = { title: 'Valid Note', content: 'Valid content' }
 
@@ -147,10 +145,6 @@ describe('NotesController (e2e)', () => {
   })
 
   describe('GET /notes', () => {
-    const getToken = () => {
-      return jwtService.sign({ sub: 1, role: 'USER' })
-    }
-
     it('should get all notes with pagination', () => {
       return request(app.getHttpServer())
         .get('/notes?page=1&limit=10')
@@ -172,10 +166,6 @@ describe('NotesController (e2e)', () => {
   })
 
   describe('GET /notes/:id', () => {
-    const getToken = () => {
-      return jwtService.sign({ sub: 1, role: 'USER' })
-    }
-
     it('should get a note by ID', () => {
       return request(app.getHttpServer())
         .get('/notes/1')
@@ -195,10 +185,6 @@ describe('NotesController (e2e)', () => {
   })
 
   describe('PUT /notes/:id', () => {
-    const getToken = () => {
-      return jwtService.sign({ sub: 1, role: 'USER' })
-    }
-
     it('should update a note with valid DTO', () => {
       const updateDto = { title: 'Updated Note', content: 'Updated Content' }
       return request(app.getHttpServer())
@@ -225,10 +211,6 @@ describe('NotesController (e2e)', () => {
   })
 
   describe('DELETE /notes/:id', () => {
-    const getToken = () => {
-      return jwtService.sign({ sub: 1, role: 'USER' })
-    }
-
     it('should delete a note', () => {
       return request(app.getHttpServer())
         .delete('/notes/1')

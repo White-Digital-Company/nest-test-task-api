@@ -9,7 +9,6 @@ import {
   Query,
   UseGuards,
   Request,
-  UsePipes,
   ParseIntPipe,
   ParseBoolPipe,
 } from '@nestjs/common'
@@ -27,7 +26,6 @@ import {
   ApiBody,
   ApiParam,
 } from '@nestjs/swagger'
-import { ZodValidationPipe } from 'nestjs-zod'
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -38,7 +36,6 @@ export class UsersController {
 
   @Post()
   @Roles('ADMIN')
-  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Create a new user (Admin only)' })
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'User created successfully' })
@@ -87,7 +84,6 @@ export class UsersController {
   }
 
   @Put(':id')
-  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Update a user' })
   @ApiParam({ name: 'id', type: Number, description: 'User ID' })
   @ApiBody({ type: UpdateUserDto })
