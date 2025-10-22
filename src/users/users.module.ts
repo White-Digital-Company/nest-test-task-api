@@ -1,7 +1,7 @@
-import { Module } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
-import { DatabaseModule } from '../db/db.module';
+import { Module } from '@nestjs/common'
+import { UsersService } from './users.service'
+import { UsersController } from './users.controller'
+import { DatabaseModule } from '../db/db.module'
 
 @Module({
   imports: [DatabaseModule],

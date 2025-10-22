@@ -1,63 +1,116 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
-import { NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { NotesService } from './notes.service';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { CreateNoteDto, UpdateNoteDto } from './dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  UsePipes,
+  ParseIntPipe,
+} from '@nestjs/common'
+import { NotesService } from './notes.service'
+import { JwtAuthGuard } from '../common/jwt-auth.guard'
+import { RolesGuard } from '../common/roles.guard'
+import { CreateNoteDto, UpdateNoteDto } from './dto'
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+  ApiBody,
+  ApiParam,
+} from '@nestjs/swagger'
+import { ZodValidationPipe } from 'nestjs-zod'
 
 @ApiTags('notes')
 @ApiBearerAuth()
 @Controller('notes')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class NotesController {
-  constructor(private notesService: NotesService) {}
+  constructor(private readonly notesService: NotesService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a note' })
-  async create(@Body() dto: CreateNoteDto, @Request() req) {
-    return this.notesService.create({ ...dto, userId: req.user.id });
+  @UsePipes(ZodValidationPipe)
+  @ApiOperation({ summary: 'Create a new note' })
+  @ApiBody({ type: CreateNoteDto })
+  @ApiResponse({ status: 201, description: 'Note created successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async create(
+    @Body() dto: CreateNoteDto,
+    @Request() req: { user: { id: number; role: string } },
+  ) {
+    return this.notesService.create({ ...dto, userId: req.user.id })
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all notes with pagination' })
-  @ApiQuery({ name: 'page', required: true, type: Number })
-  @ApiQuery({ name: 'limit', required: true, type: Number })
-  async findAll(@Query('page') page: number, @Query('limit') limit: number, @Request() req) {
-    return this.notesService.findAll(req.user.id, req.user.role === 'ADMIN', page, limit);
+  @ApiQuery({ name: 'page', required: true, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: true, type: Number, example: 10 })
+  @ApiResponse({ status: 200, description: 'List of notes' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async findAll(
+    @Query('page', ParseIntPipe) page: number,
+    @Query('limit', ParseIntPipe) limit: number,
+    @Request() req: { user: { id: number; role: string } },
+  ) {
+    return this.notesService.findAll(
+      req.user.id,
+      req.user.role === 'ADMIN',
+      page,
+      limit,
+    )
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a note by ID' })
-  async findOne(@Param('id') id: string, @Request() req) {
-    const note = await this.notesService.findOne(parseInt(id));
-    if (!note) throw new NotFoundException('Note not found');
-    if (req.user.role !== 'ADMIN' && note.userId !== req.user.id) {
-      throw new UnauthorizedException('Cannot access other users\' notes');
-    }
-    return note;
+  @ApiParam({ name: 'id', type: Number, description: 'Note ID' })
+  @ApiResponse({ status: 200, description: 'Note found' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Note not found' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: { user: { id: number; role: string } },
+  ) {
+    return this.notesService.getOne(id, req.user.id, req.user.role === 'ADMIN')
   }
 
   @Put(':id')
+  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Update a note' })
-  async update(@Param('id') id: string, @Body() dto: UpdateNoteDto, @Request() req) {
-    const note = await this.notesService.findOne(parseInt(id));
-    if (!note) throw new NotFoundException('Note not found');
-    if (req.user.role !== 'ADMIN' && note.userId !== req.user.id) {
-      throw new UnauthorizedException('Cannot update other users\' notes');
-    }
-    return this.notesService.update(parseInt(id), dto);
+  @ApiParam({ name: 'id', type: Number, description: 'Note ID' })
+  @ApiBody({ type: UpdateNoteDto })
+  @ApiResponse({ status: 200, description: 'Note updated successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Note not found' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateNoteDto,
+    @Request() req: { user: { id: number; role: string } },
+  ) {
+    return this.notesService.update(
+      id,
+      dto,
+      req.user.id,
+      req.user.role === 'ADMIN',
+    )
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a note' })
-  async delete(@Param('id') id: string, @Request() req) {
-    const note = await this.notesService.findOne(parseInt(id));
-    if (!note) throw new NotFoundException('Note not found');
-    if (req.user.role !== 'ADMIN' && note.userId !== req.user.id) {
-      throw new UnauthorizedException('Cannot delete other users\' notes');
-    }
-    return this.notesService.delete(parseInt(id));
+  @ApiParam({ name: 'id', type: Number, description: 'Note ID' })
+  @ApiResponse({ status: 200, description: 'Note deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Note not found' })
+  async delete(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: { user: { id: number; role: string } },
+  ) {
+    await this.notesService.delete(id, req.user.id, req.user.role === 'ADMIN')
   }
 }

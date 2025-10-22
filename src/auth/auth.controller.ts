@@ -1,26 +1,36 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto } from './dto';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Controller, Post, Body, UsePipes } from '@nestjs/common'
+import { AuthService } from './auth.service'
+import { RegisterDto, LoginDto } from './dto'
+import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger'
+import { ZodValidationPipe } from 'nestjs-zod'
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Register a new user' })
-  @ApiResponse({ status: 201, description: 'User registered' })
-  @ApiResponse({ status: 400, description: 'Invalid input' })
+  @ApiBody({ type: RegisterDto })
+  @ApiResponse({ status: 201, description: 'User successfully registered' })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 409, description: 'User already exists' })
   async register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+    return this.authService.register(dto)
   }
 
   @Post('login')
+  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Log in a user' })
-  @ApiResponse({ status: 200, description: 'User logged in' })
-  @ApiResponse({ status: 400, description: 'Invalid input' })
+  @ApiBody({ type: LoginDto })
+  @ApiResponse({ status: 201, description: 'User successfully logged in' })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({
+    status: 401,
+    description: 'Invalid credentials or user blocked',
+  })
   async login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+    return this.authService.login(dto)
   }
 }

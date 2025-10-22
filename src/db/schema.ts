@@ -1,6 +1,14 @@
-import { pgTable, serial, varchar, text, boolean, pgEnum, timestamp } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  serial,
+  varchar,
+  text,
+  boolean,
+  pgEnum,
+  timestamp,
+} from 'drizzle-orm/pg-core'
 
-export const roleEnum = pgEnum("role", ["USER", "ADMIN"]);
+export const roleEnum = pgEnum('role', ['USER', 'ADMIN'])
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
@@ -10,15 +18,17 @@ export const users = pgTable('users', {
   role: roleEnum().notNull().default('USER'),
   isBlocked: boolean('is_blocked').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
-});
+})
 
 export const notes = pgTable('notes', {
   id: serial('id').primaryKey(),
-  userId: serial('user_id').notNull().references(() => users.id),
+  userId: serial('user_id')
+    .notNull()
+    .references(() => users.id),
   title: varchar('title', { length: 255 }).notNull(),
   content: text('content').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
-});
+})
 
-export type User = typeof users.$inferSelect;
-export type Note = typeof notes.$inferSelect;
+export type User = typeof users.$inferSelect
+export type Note = typeof notes.$inferSelect
