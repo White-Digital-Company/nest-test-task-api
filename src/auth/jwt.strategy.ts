@@ -1,12 +1,9 @@
 import { Injectable, UnauthorizedException, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-
 import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-
 import { ExtractJwt, Strategy } from 'passport-jwt';
-
 import * as schema from '../database/schema';
 import { users } from '../database/schema';
 

@@ -1,9 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-
 import { Pool } from 'pg';
 import * as dotenv from 'dotenv';
-
 import { users } from './schema';
 
 dotenv.config();

@@ -1,6 +1,5 @@
 import {
   Controller,
-  Request,
   Body,
   Param,
   Query,
@@ -9,129 +8,86 @@ import {
   Patch,
   Delete,
   UseGuards,
-  UsePipes,
-  DefaultValuePipe,
-  ParseIntPipe,
   ForbiddenException
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiBody, ApiQuery } from '@nestjs/swagger';
-
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
-
+import { 
+  ApiTags, 
+  ApiBearerAuth, 
+  ApiOperation, 
+  ApiOkResponse, 
+  ApiCreatedResponse, 
+  ApiBadRequestResponse, 
+  ApiUnauthorizedResponse,
+  ApiNotFoundResponse,
+} from '@nestjs/swagger';
+import { User } from '../common/decorators/user.decorator';
+import { Admin } from '../common/decorators/admin.decorator';
+import { IUserRequestPayload } from '../common/types/user.types';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RolesGuard } from '../auth/roles.guard';
-import { Roles } from '../auth/roles.decorator';
-
-import {
-  UpdateProfileDto,
-  UpdateProfileSchema,
-  UpdateProfileDtoClass,
-  AdminCreateUserSchema,
-  AdminCreateUserDto,
-  AdminCreateUserDtoClass,
-  AdminUpdateUserDto,
-  AdminUpdateUserSchema,
-  AdminUpdateUserDtoClass
-} from './dto';
-
+import { UpdateProfileDto, AdminCreateUserDto, AdminUpdateUserDto, UsersQueryDto } from './dto';
 import { UsersService } from './users.service';
 
 @ApiTags('users')
 @Controller('users')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('profile')
-  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get current user profile' })
-  @ApiResponse({ status: 200, description: 'Returns user profile' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  getProfile(@Request() req) {
-    return this.usersService.getProfile(req.user.id);
+  @ApiOkResponse({ description: 'Returns user profile' })
+  getProfile(@User('id') userId: number) {
+    return this.usersService.getProfile(userId);
   }
 
   @Patch('profile')
-  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @UsePipes(new ZodValidationPipe(UpdateProfileSchema))
   @ApiOperation({ summary: 'Update current user profile' })
-  @ApiBody({ type: UpdateProfileDtoClass })
-  @ApiResponse({ status: 200, description: 'Profile updated successfully' })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  updateProfile(@Request() req, @Body() dto: UpdateProfileDto) {
-    return this.usersService.updateProfile(req.user.id, dto);
+  @ApiOkResponse({ description: 'Profile updated successfully' })
+  @ApiBadRequestResponse({ description: 'Bad Request' })
+  updateProfile(@User('id') userId: number, @Body() dto: UpdateProfileDto) {
+    return this.usersService.updateProfile(userId, dto);
   }
 
   @Delete('profile')
-  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Delete current user profile' })
-  @ApiResponse({ status: 200, description: 'Profile deleted successfully' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  deleteProfile(
-    @Request() req,
-  ) {
-    return this.usersService.deleteProfile(req.user.id);
+  @ApiOkResponse({ description: 'Profile deleted successfully' })
+  deleteProfile(@User('id') userId: number) {
+    return this.usersService.deleteProfile(userId);
   }
 
   @Post()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @UsePipes(new ZodValidationPipe(AdminCreateUserSchema))
+  @Admin()
   @ApiOperation({ summary: '[ADMIN] Create new user' })
-  @ApiBody({ type: AdminCreateUserDtoClass })
-  @ApiResponse({ status: 201, description: 'User created successfully' })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
+  @ApiCreatedResponse({ description: 'User created successfully' })
+  @ApiBadRequestResponse({ description: 'Bad Request' })
   createUser(@Body() dto: AdminCreateUserDto) {
     return this.usersService.createUser(dto);
   }
 
   @Get()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @Admin()
   @ApiOperation({ summary: '[ADMIN] Get all users with filtering' })
-  @ApiQuery({ name: 'search', required: false, description: 'Search by name or email' })
-  @ApiQuery({ name: 'role', required: false, enum: ['USER', 'ADMIN'], description: 'Filter by role' })
-  @ApiQuery({ name: 'isBlocked', required: false, type: Boolean, description: 'Filter by blocked status' })
-  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
-  @ApiResponse({ status: 200, description: 'Returns paginated users' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
-  findAll(
-    @Query('search') search?: string,
-    @Query('role') role?: 'USER' | 'ADMIN',
-    @Query('isBlocked') isBlocked?: boolean,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit?: number,
-  ) {
-    return this.usersService.findAll({ search, role, isBlocked, page, limit });
+  @ApiOkResponse({ description: 'Returns paginated users' })
+  findAll(@Query() query: UsersQueryDto) {
+    return this.usersService.findAll(query);
   }
 
   @Patch(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @UsePipes(new ZodValidationPipe(AdminUpdateUserSchema))
+  @Admin()
   @ApiOperation({ summary: '[ADMIN] Update user by ID' })
-  @ApiBody({ type: AdminUpdateUserDtoClass })
-  @ApiResponse({ status: 200, description: 'User updated successfully' })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiOkResponse({ description: 'User updated successfully' })
+  @ApiBadRequestResponse({ description: 'Bad Request' })
+  @ApiNotFoundResponse({ description: 'User not found' })
   updateUser(
-    @Request() req,
+    @User() user: IUserRequestPayload,
     @Param('id') id: string, 
     @Body() dto: AdminUpdateUserDto
   ) {
-    if (+id === req.user.id && dto.role && dto.role !== req.user.role) {
+    if (+id === user.id && dto.role && dto.role !== user.role) {
       throw new ForbiddenException('You cannot change your own role');
     }
     
@@ -139,14 +95,10 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @Admin()
   @ApiOperation({ summary: '[ADMIN] Delete user by ID' })
-  @ApiResponse({ status: 200, description: 'User deleted successfully' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden' })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiOkResponse({ description: 'User deleted successfully' })
+  @ApiNotFoundResponse({ description: 'User not found' })
   deleteUser(@Param('id') id: string) {
     return this.usersService.deleteUser(+id);
   }

@@ -1,22 +1,10 @@
 import { Injectable, Inject, NotFoundException, ConflictException } from '@nestjs/common';
-
 import { eq, ilike, and, or, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-
 import { hash } from 'bcrypt';
-
 import * as schema from '../database/schema';
 import { users } from '../database/schema';
-
-import { UpdateProfileDto, AdminCreateUserDto, AdminUpdateUserDto } from './dto';
-
-interface FindAllParams {
-  search?: string;
-  role?: 'USER' | 'ADMIN';
-  isBlocked?: boolean;
-  page?: number;
-  limit?: number;
-}
+import { AdminCreateUserDto, AdminUpdateUserDto, UpdateProfileDto, UsersQueryDto } from './dto';
 
 @Injectable()
 export class UsersService {
@@ -45,6 +33,10 @@ export class UsersService {
       .set(dto)
       .where(eq(users.id, userId))
       .returning();
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
 
     return user;
   }
@@ -86,7 +78,8 @@ export class UsersService {
     return result;
   }
 
-  async findAll({ search, role, isBlocked, page = 1, limit = 10 }: FindAllParams = {}) {
+  async findAll(params: UsersQueryDto) {
+    const { search, role, isBlocked, page = 1, limit = 10 } = params;
     const offset = (page - 1) * limit;
 
     const whereConditions = [];
@@ -151,10 +144,10 @@ export class UsersService {
     return user;
   }
 
-  async deleteUser(targetUserId: number) {
+  async deleteUser(userId: number) {
     const [user] = await this.db
       .delete(users)
-      .where(eq(users.id, targetUserId))
+      .where(eq(users.id, userId))
       .returning();
 
     if (!user) {

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-
 import { z } from 'zod';
+import { RegisterZodSchema } from 'src/common/pipes/zod-validation.pipe';
 
 export const CreateNoteSchema = z.object({
   title: z.string()
@@ -10,9 +10,11 @@ export const CreateNoteSchema = z.object({
     .min(1, 'Content is required'),
 });
 
-export type CreateNoteDto = z.infer<typeof CreateNoteSchema>;
+type TCreateNoteDto = z.infer<typeof CreateNoteSchema>;
 
-export class CreateNoteDtoClass {
+@RegisterZodSchema(CreateNoteSchema)
+
+export class CreateNoteDto implements TCreateNoteDto {
   @ApiProperty({ 
     example: 'My First Note', 
     description: 'Note title',

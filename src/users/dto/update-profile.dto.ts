@@ -1,15 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
-
 import { z } from 'zod';
+import { RegisterZodSchema } from 'src/common/pipes/zod-validation.pipe';
 
 export const UpdateProfileSchema = z.object({
   name: z.string().min(2).optional(),
   email: z.string().email().optional(),
 });
 
-export type UpdateProfileDto = z.infer<typeof UpdateProfileSchema>;
+type TUpdateProfileDto = z.infer<typeof UpdateProfileSchema>;
 
-export class UpdateProfileDtoClass {
+@RegisterZodSchema(UpdateProfileSchema)
+
+export class UpdateProfileDto implements TUpdateProfileDto {
   @ApiProperty({ example: 'John Doe', description: 'User full name', required: false })
   name?: string;
 

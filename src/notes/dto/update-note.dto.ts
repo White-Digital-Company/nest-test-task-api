@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-
 import { z } from 'zod';
+import { RegisterZodSchema } from 'src/common/pipes/zod-validation.pipe';
 
 export const UpdateNoteSchema = z.object({
   title: z.string()
@@ -12,9 +12,11 @@ export const UpdateNoteSchema = z.object({
     .optional(),
 });
 
-export type UpdateNoteDto = z.infer<typeof UpdateNoteSchema>;
+type TUpdateNoteDto = z.infer<typeof UpdateNoteSchema>;
 
-export class UpdateNoteDtoClass {
+@RegisterZodSchema(UpdateNoteSchema)
+
+export class UpdateNoteDto implements TUpdateNoteDto {
   @ApiProperty({ 
     example: 'Updated Note Title', 
     description: 'Note title',

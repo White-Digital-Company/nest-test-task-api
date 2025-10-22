@@ -1,35 +1,9 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-
+import { Injectable, Inject, NotFoundException  } from '@nestjs/common';
 import { eq, and, ilike, desc, asc, sql, or } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-
 import * as schema from '../database/schema';
 import { notes } from '../database/schema';
-
-import { CreateNoteDto, UpdateNoteDto } from './dto';
-
-interface FindAllParams {
-  userId: number;
-  userRole: string;
-  search?: string;
-  sortBy?: 'createdAt' | 'updatedAt' | 'title';
-  sortOrder?: 'asc' | 'desc';
-  page?: number;
-  limit?: number;
-}
-
-interface FindOneParams {
-  userId: number;
-  userRole: string;
-  noteId: number;
-}
-
-interface UpdateParams {
-  userId: number;
-  userRole: string;
-  noteId: number;
-  dto: UpdateNoteDto;
-}
+import { CreateNoteDto, UpdateNoteDto, NoteQueryDto } from './dto';
 
 @Injectable()
 export class NotesService {
@@ -44,7 +18,8 @@ export class NotesService {
     return note;
   }
 
-  async findAll({ userId, userRole, search, sortBy = 'createdAt', sortOrder = 'desc', page = 1, limit = 10 }: FindAllParams) {
+  async findAll(userId: number, userRole: string, params: NoteQueryDto) {
+    const { search, sortBy = 'createdAt', sortOrder = 'desc', page = 1, limit = 10 } = params;
     const offset = (page - 1) * limit;
     
     const conditions = [];
@@ -90,7 +65,7 @@ export class NotesService {
     };
   }
 
-  async findOne({ userId, userRole, noteId }: FindOneParams) {
+  async findOne(userId: number, userRole: string, noteId: number) {
     const conditions = [eq(notes.id, noteId)];
 
      if (userRole !== 'ADMIN') {
@@ -109,7 +84,7 @@ export class NotesService {
     return note;
   }
 
-  async update({ userId, userRole, noteId, dto }: UpdateParams) {
+  async update(userId: number, userRole: string, noteId: number, dto: UpdateNoteDto) {
     const conditions = [eq(notes.id, noteId)];
 
     if (userRole !== 'ADMIN') {
@@ -129,7 +104,7 @@ export class NotesService {
     return note;
   }
 
-  async remove({ userId, userRole, noteId }: FindOneParams) {
+  async remove(userId: number, userRole: string, noteId: number) {
     const conditions = [eq(notes.id, noteId)];
 
     if (userRole !== 'ADMIN') {

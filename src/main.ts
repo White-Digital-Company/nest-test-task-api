@@ -1,18 +1,14 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-
+import { ZodValidationPipe } from './common/pipes/zod-validation.pipe';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.useGlobalPipes(new ValidationPipe({
-    transform: true,
-    whitelist: true,
-  }));
+  app.useGlobalPipes(new ZodValidationPipe());
+
   app.useGlobalFilters(new HttpExceptionFilter());
 
   app.enableCors();

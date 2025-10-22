@@ -1,14 +1,10 @@
 import { Injectable, UnauthorizedException, Inject, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-
 import { eq } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-
 import * as bcrypt from 'bcrypt';
-
 import * as schema from '../database/schema';
 import { users } from '../database/schema';
-
 import { SignUpDto, SignInDto } from './dto';
 
 @Injectable()

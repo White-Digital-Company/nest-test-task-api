@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-
 import { z } from 'zod';
+import { RegisterZodSchema } from 'src/common/pipes/zod-validation.pipe';
+import { EUserRole } from 'src/common/types/user.types';
 
 export const AdminCreateUserSchema = z.object({
   name: z.string().min(2),
@@ -9,9 +10,11 @@ export const AdminCreateUserSchema = z.object({
   role: z.enum(['USER', 'ADMIN']).default('USER'),
 });
 
-export type AdminCreateUserDto = z.infer<typeof AdminCreateUserSchema>;
+type TAdminCreateUserDto = z.infer<typeof AdminCreateUserSchema>;
 
-export class AdminCreateUserDtoClass {
+@RegisterZodSchema(AdminCreateUserSchema)
+
+export class AdminCreateUserDto implements TAdminCreateUserDto {
   @ApiProperty({ example: 'John Doe', description: 'User full name' })
   name: string;
 
@@ -22,5 +25,5 @@ export class AdminCreateUserDtoClass {
   password: string;
 
   @ApiProperty({ example: 'USER', description: 'User role', enum: ['USER', 'ADMIN'], default: 'USER' })
-  role: 'USER' | 'ADMIN';
+  role: EUserRole;
 }

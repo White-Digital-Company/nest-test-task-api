@@ -1,5 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
-
+import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export const SignInSchema = z.object({
@@ -7,12 +6,4 @@ export const SignInSchema = z.object({
   password: z.string(),
 });
 
-export type SignInDto = z.infer<typeof SignInSchema>;
-
-export class SignInDtoClass {
-  @ApiProperty({ example: 'john@example.com', description: 'User email' })
-  email: string;
-
-  @ApiProperty({ example: 'password123', description: 'User password' })
-  password: string;
-}
+export class SignInDto extends createZodDto(SignInSchema) {}

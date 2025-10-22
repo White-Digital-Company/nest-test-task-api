@@ -1,8 +1,6 @@
 import { Body, Controller, Post, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
-
-import { SignUpDto, SignUpDtoClass, SignInDto, SignInDtoClass } from './dto';
-
+import { ApiTags, ApiOperation, ApiOkResponse, ApiCreatedResponse, ApiBadRequestResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { SignUpDto, SignInDto } from './dto';
 import { AuthService } from './auth.service';
 
 @ApiTags('auth')
@@ -12,9 +10,7 @@ export class AuthController {
 
   @Post('signup')
   @ApiOperation({ summary: 'Register new user' })
-  @ApiBody({ type: SignUpDtoClass })
-  @ApiResponse({
-    status: 201,
+  @ApiCreatedResponse({
     description: 'User successfully created',
     schema: {
       example: {
@@ -22,7 +18,7 @@ export class AuthController {
       }
     }
   })
-  @ApiResponse({ status: 400, description: 'Bad Request' })
+  @ApiBadRequestResponse({ description: 'Bad Request' })
   signUp(@Body() dto: SignUpDto) {
     return this.authService.signUp(dto);
   }
@@ -30,17 +26,15 @@ export class AuthController {
   @Post('signin')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'User login' })
-  @ApiBody({ type: SignInDtoClass })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Login successful',
-    schema: {
-      example: {
-        access_token: 'jwt-token-here'
-      }
+  @ApiOkResponse({ 
+  description: 'Login successful',
+  schema: {
+    example: {
+      access_token: 'jwt-token-here'
     }
-  })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  }
+})
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   signIn(@Body() dto: SignInDto) {
     return this.authService.signIn(dto);
   }
