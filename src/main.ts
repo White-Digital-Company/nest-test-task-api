@@ -1,11 +1,11 @@
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from './app.module'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
-import { ValidationPipe } from '@nestjs/common'
+import { globalZodValidationPipe } from './common/zod.validation.pipe'
 
 const bootstrap = async () => {
   const app = await NestFactory.create(AppModule)
-  app.useGlobalPipes(new ValidationPipe({ transform: true }))
+  app.useGlobalPipes(new globalZodValidationPipe())
   const config = new DocumentBuilder()
     .setTitle('Губаренко Іван - Тестове завдання')
     .setVersion('1.1')

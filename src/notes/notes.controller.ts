@@ -9,7 +9,6 @@ import {
   Query,
   UseGuards,
   Request,
-  UsePipes,
   ParseIntPipe,
 } from '@nestjs/common'
 import { NotesService } from './notes.service'
@@ -25,7 +24,6 @@ import {
   ApiBody,
   ApiParam,
 } from '@nestjs/swagger'
-import { ZodValidationPipe } from 'nestjs-zod'
 
 @ApiTags('notes')
 @ApiBearerAuth()
@@ -35,7 +33,6 @@ export class NotesController {
   constructor(private readonly notesService: NotesService) {}
 
   @Post()
-  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Create a new note' })
   @ApiBody({ type: CreateNoteDto })
   @ApiResponse({ status: 201, description: 'Note created successfully' })
@@ -81,7 +78,6 @@ export class NotesController {
   }
 
   @Put(':id')
-  @UsePipes(ZodValidationPipe)
   @ApiOperation({ summary: 'Update a note' })
   @ApiParam({ name: 'id', type: Number, description: 'Note ID' })
   @ApiBody({ type: UpdateNoteDto })
