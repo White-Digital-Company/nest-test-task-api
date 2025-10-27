@@ -3,7 +3,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateNoteDto, UpdateNoteDto, NoteDto } from './dto';
 import { NotesService } from './notes.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 
 /**
  * Controller handling CRUD operations for notes.
@@ -25,6 +25,8 @@ export class NotesController {
    * @returns {Promise<NoteDto[]>} Array of notes
    */
   @Get()
+  @ApiQuery({ name: 'page', required: false, type: String, description: 'Page number for pagination (default: 1)' })
+  @ApiQuery({ name: 'limit', required: false, type: String, description: 'Number of items per page (default: 10)' })
   async list(@Req() req: any, @Query('page') page = '1', @Query('limit') limit = '10'): Promise<NoteDto[]> {
     return this.notes.list(req.user, Number(page), Number(limit));
   }
