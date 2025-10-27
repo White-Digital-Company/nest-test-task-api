@@ -1,0 +1,32 @@
+name: nest_test_name
+services:
+  api-dev:
+    build:
+      context: .
+      target: builder
+    container_name: nest_test_api_dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: nest
+      DB_PASSWORD: nest
+      DB_NAME: nest_db
+      JWT_SECRET: supersecret
+      JWT_EXPIRES_IN: 3600s
+      NODE_ENV: development
+      PORT: "3000"
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+      WATCHPACK_POLLING: "true"
+      TSC_WATCHFILE: "DynamicPriorityPolling"
+      TSC_WATCHDIRECTORY: "DynamicPriorityPolling"
+    command: ["npm", "run", "start:debug"]
+    ports:
+      - "3000:3000"
+      - "9229:9229"
+    volumes:
+      - ./:/app
+      - /app/node_modules
