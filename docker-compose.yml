@@ -1,0 +1,114 @@
+name: nest_test_name
+services:
+  db:
+    image: postgres:16
+    container_name: nest_test_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nest
+      POSTGRES_PASSWORD: nest
+      POSTGRES_DB: nest_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nest -d nest_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  studio:
+    build:
+      context: .
+      target: builder
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://nest:nest@db:5432/nest_db
+    command: ["npx","drizzle-kit","studio","--host","0.0.0.0","--port","4983","--verbose"]
+    ports:
+      - "4983:4983"
+    restart: unless-stopped
+
+  generate:
+    build:
+      context: .
+      target: builder
+    container_name: nest_test_migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://nest:nest@db:5432/nest_db
+    command: ["npm", "run", "db:generate"]
+    volumes:
+      - ./:/app
+      - /app/node_modules
+
+  migrate:
+    build:
+      context: .
+      target: builder
+    container_name: nest_test_migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://nest:nest@db:5432/nest_db
+    command: ["npm", "run", "db:migrate"]
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    restart: "no"
+
+  seed:
+    build:
+      context: .
+      target: builder
+    container_name: nest_test_seed
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://nest:nest@db:5432/nest_db
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: nest
+      DB_PASSWORD: nest
+      DB_NAME: nest_db
+      JWT_SECRET: supersecret
+      JWT_EXPIRES_IN: 3600s
+    command: ["/bin/sh", "-c", "npm run build && npm run db:seed"]
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    restart: "no"
+
+  
+  api:
+    build:
+      context: .
+      target: prod
+    container_name: nest_test_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: nest
+      DB_PASSWORD: nest
+      DB_NAME: nest_db
+      JWT_SECRET: supersecret
+      JWT_EXPIRES_IN: 3600s
+      DATABASE_URL: postgres://nest:nest@db:5432/nest_db
+      NODE_ENV: production
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  pg_data:
